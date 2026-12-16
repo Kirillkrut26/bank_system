@@ -27,7 +27,7 @@ def get_mask_card_number(number_card: str) -> str:
 def get_mask_account(number_check: str) -> str:
     """Маскирует номер счета, оставляя видимыми только последние 4 цифры."""
     logger.info("Начало работы функции get_mask_account")
-    if not number_check or len(number_check) < 4:
+    if not number_check:
         logger.error("Ошибка get_mask_account: Слишком короткий номер счета")
         raise ValueError("Ошибка. Неверный номер счета")
     fourth_block: str = number_check[-4:]
