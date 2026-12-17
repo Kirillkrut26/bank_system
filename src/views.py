@@ -2,6 +2,8 @@ import datetime
 import os
 import requests
 from dotenv import load_dotenv
+import json
+
 
 load_dotenv()
 
@@ -51,11 +53,53 @@ def top_transactions(data: list[dict]) -> list[dict]:
     top_transactions = sorted(
         data,key=lambda transaction: abs(float(transaction['Сумма платежа'])),reverse=True
     )
-    return top_transactions
+    finaly_top_tranzactions = []
+    for transaction in top_transactions[:5]:
+        finaly_top_tranzactions.append({"date": transaction["Дата платежа"], "amount": transaction["Сумма платежа"],
+                                        "category": transaction["Категория"], "description": transaction["Описание"]})
+    return finaly_top_tranzactions
 
-def currency_rates (currency = ['EUR', 'USD']):
+def user_settings() -> list[dict]:
+    with open('data/user_settings.json') as f:
+        user_setting = json.load(f)
+
+    return user_setting
+
+def currency_rates ():
+    rates = []
     url = "https://api.apilayer.com/exchangerates_data/convert"
-
+    currency = user_settings()
     headers = {
         "apikey": API_KEY,
     }
+    for item in currency['user_currencies']:
+        params = {"to": "RUB", "from": item, "amount": 1}
+
+        response = requests.get(url, headers=headers, params=params)
+        data = response.json()
+        rates.append({"currency": item, "rate": round(data["result"], 2)})
+    return rates
+
+def stock_prices():
+    stocks  = []
+    url = "https://apilayer.com/marketstack/v1/eod/latest"
+    stock = user_settings()
+    headers = {
+        "apikey": API_KEY,
+    }
+    for item in stock['user_stocks']:
+        params = {"symbols": item}
+
+        response = requests.get(url, headers=headers, params=params)
+        data = response.json()
+        stocks.append({"stock": item, "price": round(data["data"][0]["close"], 2)})
+    return stocks
+
+def main(data:list[dict]):
+    main = {}
+    main['greeting'] = get_greeting(datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'))
+    main['cards'] = get_card_info(data)
+    main['top_transactions'] = top_transactions(data)
+    main['currency_rates'] = currency_rates()
+    main['stock_prices'] = stock_prices()
+    return json.dumps(main, ensure_ascii=False, indent=4)

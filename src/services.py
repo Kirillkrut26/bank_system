@@ -17,6 +17,6 @@ def get_lucrative_cashback_categories(data: list[dict], year: int, month: int) -
                     cashback_by_category[transaction["Категория"]] = int(transaction["Бонусы (включая кэшбэк)"])
         except (IndexError, TypeError, ValueError):
             pass
-    cashback_by_category_sorted = sorted(cashback_by_category.items(), key=lambda, item: item[1], reverse=True)
+    cashback_by_category_sorted = sorted(cashback_by_category.items(), key=lambda item: item[1], reverse=True)
     logger.info('коннец рассчета')
     return json.dumps(dict(cashback_by_category_sorted), ensure_ascii=False)
