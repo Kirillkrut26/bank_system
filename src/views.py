@@ -28,6 +28,9 @@ def get_card_info(data: list[dict]) -> list[dict]:
 
     for transaction in data:
         cards = {}
+        if not isinstance(transaction.get('Номер карты'), str):
+            continue
+
         card_number = transaction['Номер карты'][-4:]
         card_amount = float(transaction['Сумма операции'])
 
